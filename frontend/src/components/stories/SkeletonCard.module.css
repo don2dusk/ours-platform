@@ -1,0 +1,45 @@
+.card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  break-inside: avoid;
+}
+
+.image {
+  background: var(--color-bg-elevated);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skel {
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-sm);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.avatar  { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; }
+.author  { height: 12px; width: 100px; }
+.title   { height: 16px; width: 90%; }
+.titleShort { height: 16px; width: 60%; }
+.desc    { height: 12px; width: 100%; }
+.descShort  { height: 12px; width: 75%; }
+.stats   { display: flex; gap: var(--space-4); }
+.stat    { height: 11px; width: 36px; }
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}

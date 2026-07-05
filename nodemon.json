@@ -1,6 +1,0 @@
-{
-  "watch": ["src"],
-  "ext": "ts",
-  "ignore": ["src/build"],
-  "exec": "tsoa spec-and-routes && ts-node src/server.ts"
-}

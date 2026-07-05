@@ -1,0 +1,159 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  break-inside: avoid;
+  margin-bottom: var(--space-5);
+}
+
+.card:hover {
+  border-color: var(--color-border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── Image ── */
+.imageWrap {
+  position: relative;
+  background: var(--color-bg-elevated);
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  max-height: 280px;
+  transition: transform var(--transition-normal);
+}
+
+.card:hover .image { transform: scale(1.03); }
+
+.imagePlaceholder {
+  height: 160px;
+  background: linear-gradient(135deg, var(--color-bg-elevated) 0%, #1e3a56 100%);
+}
+
+/* ── Sector pill ── */
+.sectorPill {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+
+.sector_health        { background: rgba(76,175,130,0.18); color: var(--color-sector-health);         border-color: rgba(76,175,130,0.3); }
+.sector_housing       { background: rgba(224,123,84,0.18); color: var(--color-sector-housing);        border-color: rgba(224,123,84,0.3); }
+.sector_infrastructure{ background: rgba(107,140,255,0.18);color: var(--color-sector-infrastructure);  border-color: rgba(107,140,255,0.3); }
+.sector_culture       { background: rgba(201,168,76,0.18); color: var(--color-sector-culture);        border-color: rgba(201,168,76,0.3); }
+.sector_education     { background: rgba(240,165,0,0.18);  color: var(--color-sector-education);      border-color: rgba(240,165,0,0.3); }
+.sector_nutrition     { background: rgba(224,123,84,0.18); color: var(--color-sector-nutrition);      border-color: rgba(224,123,84,0.3); }
+.sector_history       { background: rgba(155,114,207,0.18);color: var(--color-sector-history);        border-color: rgba(155,114,207,0.3); }
+.sector_research      { background: rgba(91,196,196,0.18); color: var(--color-sector-research);       border-color: rgba(91,196,196,0.3); }
+.sector_architecture  { background: rgba(91,155,213,0.18); color: var(--color-sector-architecture);   border-color: rgba(91,155,213,0.3); }
+.sector_ecology       { background: rgba(122,182,72,0.18); color: var(--color-sector-ecology);        border-color: rgba(122,182,72,0.3); }
+.sector_other         { background: rgba(136,136,136,0.18);color: var(--color-sector-other);          border-color: rgba(136,136,136,0.3); }
+
+/* ── Body ── */
+.body {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ── Meta row ── */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-hover);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-gold);
+  flex-shrink: 0;
+}
+
+.authorName {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verified {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-gold);
+  background: var(--color-verified-bg);
+  border: 1px solid var(--color-verified-border);
+  border-radius: var(--radius-pill);
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+/* ── Title ── */
+.title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-gold);
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* ── Description ── */
+.description {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Stats ── */
+.stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+}

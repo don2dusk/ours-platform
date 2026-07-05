@@ -1,0 +1,82 @@
+/* OURS Design Tokens — v0.1 */
+/* Brand colors to be updated when client provides final palette */
+
+:root {
+  /* ── Background layers ── */
+  --color-bg-base:        #0d1b2a;
+  --color-bg-surface:     #112236;
+  --color-bg-elevated:    #1a2f45;
+  --color-bg-overlay:     #ffffff;
+
+  /* ── Brand accent ── */
+  --color-gold:           #c9a84c;
+  --color-gold-bright:    #d4a017;
+  --color-gold-muted:     #8a6f2e;
+
+  /* ── Sector tag palette ── */
+  --color-sector-health:          #4caf82;
+  --color-sector-architecture:    #5b9bd5;
+  --color-sector-culture:         #c9a84c;
+  --color-sector-ecology:         #7ab648;
+  --color-sector-nutrition:       #e07b54;
+  --color-sector-history:         #9b72cf;
+  --color-sector-research:        #5bc4c4;
+  --color-sector-education:       #f0a500;
+  --color-sector-infrastructure:  #6b8cff;
+  --color-sector-housing:         #e07b54;
+  --color-sector-other:           #888888;
+
+  /* ── Text ── */
+  --color-text-primary:   #f0ede6;
+  --color-text-secondary: #8a9bb0;
+  --color-text-tertiary:  #536478;
+  --color-text-inverse:   #0d1b2a;
+  --color-text-gold:      #c9a84c;
+
+  /* ── Borders ── */
+  --color-border:       rgba(255,255,255,0.07);
+  --color-border-hover: rgba(255,255,255,0.15);
+
+  /* ── Status badges ── */
+  --color-verified-bg:     rgba(201,168,76,0.15);
+  --color-verified-text:   #c9a84c;
+  --color-verified-border: rgba(201,168,76,0.35);
+
+  /* ── Typography ── */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* ── Sizing scale ── */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-pill: 999px;
+
+  /* ── Spacing ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ── Shadows ── */
+  --shadow-card:  0 2px 16px rgba(0,0,0,0.35);
+  --shadow-modal: 0 8px 48px rgba(0,0,0,0.6);
+
+  /* ── Transitions ── */
+  --transition-fast:   120ms ease;
+  --transition-normal: 220ms ease;
+  --transition-slow:   380ms ease;
+
+  /* ── Z-index scale ── */
+  --z-navbar:  100;
+  --z-sidebar: 90;
+  --z-modal:   200;
+  --z-toast:   300;
+}

@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  admin
+  facilitator
+  contributor
+  viewer
+}
+
+enum UserStatus {
+  active
+  suspended
+  pending_verification
+}
+
+enum StoryStatus {
+  draft
+  submitted
+  in_extraction
+  pending_review
+  archive_ready
+  needs_development
+  rejected
+  archived
+}
+
+enum AgentSessionStatus {
+  pending
+  running
+  completed
+  failed
+  cancelled
+}
+
+enum TagSource {
+  agent
+  manual
+  import
+}
+
+enum UrbanRural {
+  urban
+  rural
+  peri_urban
+  mixed
+}
+
+enum Sector {
+  health
+  housing
+  infrastructure
+  culture
+  education
+  other
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  fullName          String    @map("full_name")
+  role              UserRole  @default(contributor)
+  status            UserStatus @default(active)
+  emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  lastLoginAt       DateTime? @map("last_login_at") @db.Timestamptz(6)
+
+  // Email verification
+  emailVerifyToken    String?   @map("email_verify_token")
+  emailVerifyTokenExp DateTime? @map("email_verify_token_exp") @db.Timestamptz(6)
+
+  // Password reset
+  passwordResetToken    String?   @map("password_reset_token")
+  passwordResetTokenExp DateTime? @map("password_reset_token_exp") @db.Timestamptz(6)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  refreshTokens RefreshToken[]
+  contributor   Contributor?
+  agentSessions AgentSession[]
+  storiesCreated Story[]       @relation("StoryCreatedBy")
+  auditLogs     AuditLog[]
+  likes         StoryLike[]
+  bookmarks     StoryBookmark[]
+  comments      StoryComment[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  ipAddress  String?   @map("ip_address")
+  userAgent  String?   @map("user_agent")
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedBy String?   @map("replaced_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Contributor {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String     @unique @map("user_id") @db.Uuid
+  discipline      String?
+  yearsOfPractice Int?       @map("years_of_practice")
+  country         String?
+  community       String?
+  urbanRural      UrbanRural? @map("urban_rural")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stories Story[]
+
+  @@map("contributors")
+}
+
+model Story {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contributorId    String      @map("contributor_id") @db.Uuid
+  createdBy        String      @map("created_by") @db.Uuid
+  status           StoryStatus @default(draft)
+  title            String?
+  culturalPrinciple String?    @map("cultural_principle")
+  provenance       String?
+  sector           Sector?
+  country          String?
+  community        String?
+  urbanRural       UrbanRural? @map("urban_rural")
+  documentText     String?     @map("document_text") @db.Text
+  documentName     String?     @map("document_name")
+  consentGiven     Boolean     @default(false) @map("consent_given")
+  consentAt        DateTime?   @map("consent_at") @db.Timestamptz(6)
+  submittedAt      DateTime?   @map("submitted_at") @db.Timestamptz(6)
+  archivedAt       DateTime?   @map("archived_at") @db.Timestamptz(6)
+  deletedAt        DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  contributor    Contributor     @relation(fields: [contributorId], references: [id])
+  createdByUser  User            @relation("StoryCreatedBy", fields: [createdBy], references: [id])
+  extraction     StoryExtraction?
+  agentSessions  AgentSession[]
+  coAuthors      CoAuthor[]
+  tags           StoryTag[]
+  likes          StoryLike[]
+  bookmarks      StoryBookmark[]
+  comments       StoryComment[]
+
+  @@index([contributorId])
+  @@index([status])
+  @@map("stories")
+}
+
+model StoryExtraction {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId String @unique @map("story_id") @db.Uuid
+
+  // Part 1: Context (M1–M3)
+  m1Name       String? @map("m1_name")
+  m1Discipline String? @map("m1_discipline")
+  m1Years      Int?    @map("m1_years")
+  m2Location   String? @map("m2_location")
+  m3Sector     String? @map("m3_sector")
+
+  // Spaces
+  s1SpaceDescription String? @map("s1_space_description")
+  s2ProblemStatement String? @map("s2_problem_statement")
+  s2AcutelyFeltBy    String? @map("s2_acutely_felt_by")
+
+  // Story
+  st1CulturalPrinciple String? @map("st1_cultural_principle")
+  st2Provenance        String? @map("st2_provenance")
+
+  // Solution
+  sol1WhatWasBuilt String? @map("sol1_what_was_built")
+  sol2Outcome      String? @map("sol2_outcome")
+
+  // System
+  sy1Replicable           Boolean? @map("sy1_replicable")
+  sy1ReplicationConditions String?  @map("sy1_replication_conditions")
+  sy2TransferableKnowledge String?  @map("sy2_transferable_knowledge")
+
+  // Closing
+  c1AdditionalCredits Json    @default("[]") @map("c1_additional_credits") @db.JsonB
+  c2Consent           Boolean? @map("c2_consent")
+
+  // Gate verdicts
+  gateNamedPrinciple      String? @map("gate_named_principle")
+  gateReplicableProblem   String? @map("gate_replicable_problem")
+  gateDemonstrableOutcome String? @map("gate_demonstrable_outcome")
+  gatesAllPassed          Boolean? @map("gates_all_passed")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@map("story_extractions")
+}
+
+model AgentSession {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId       String             @map("story_id") @db.Uuid
+  userId        String             @map("user_id") @db.Uuid
+  agentProvider String             @default("bedrock") @map("agent_provider")
+  modelId       String             @map("model_id")
+  sessionRef    String?            @map("session_ref")
+  status        AgentSessionStatus @default(pending)
+  rawInput      Json?              @map("raw_input") @db.JsonB
+  extractedData Json?              @map("extracted_data") @db.JsonB
+  gateResults   Json?              @map("gate_results") @db.JsonB
+  tokensUsed    Int?               @map("tokens_used")
+  errorMessage  String?            @map("error_message")
+  startedAt     DateTime?          @map("started_at") @db.Timestamptz(6)
+  completedAt   DateTime?          @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([storyId])
+  @@index([status])
+  @@map("agent_sessions")
+}
+
+model CoAuthor {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId         String  @map("story_id") @db.Uuid
+  name            String
+  role            String?
+  contact         String?
+  creditConfirmed Boolean @default(false) @map("credit_confirmed")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@map("co_authors")
+}
+
+model StoryTag {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId   String    @map("story_id") @db.Uuid
+  tagKey    String    @map("tag_key")
+  tagValue  String    @map("tag_value")
+  tagSource TagSource @default(agent) @map("tag_source")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, tagKey, tagValue])
+  @@index([storyId])
+  @@index([tagKey, tagValue])
+  @@map("story_tags")
+}
+
+model AuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  oldValues  Json?    @map("old_values") @db.JsonB
+  newValues  Json?    @map("new_values") @db.JsonB
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  requestId  String?  @map("request_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model StoryLike {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId   String   @map("story_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([storyId])
+  @@map("story_likes")
+}
+
+model StoryBookmark {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId   String   @map("story_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([storyId])
+  @@map("story_bookmarks")
+}
+
+model StoryComment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storyId   String   @map("story_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([storyId, createdAt(sort: Desc)])
+  @@map("story_comments")
+}
